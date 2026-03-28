@@ -24,7 +24,13 @@ app.prepare().then(() => {
 
     const io = new Server(server, {
         path: '/api/socket',
-        maxHttpBufferSize: 1e7 // Increase buffer to 10MB
+        maxHttpBufferSize: 1e7, // Increase buffer to 10MB
+        // Render / proxies: permitir handshake desde el mismo origen y dominios públicos
+        cors: {
+            origin: true,
+            methods: ['GET', 'POST'],
+        },
+        transports: ['websocket', 'polling'],
     });
 
     let currentLogo = null;
@@ -75,9 +81,8 @@ app.prepare().then(() => {
 
     const { networkInterfaces } = require('os');
 
-    server.listen(port, (err) => {
-        if (err) throw err;
-
+    // 0.0.0.0: escuchar en todas las interfaces (necesario en Render, Docker, etc.)
+    server.listen(port, '0.0.0.0', () => {
         const nets = networkInterfaces();
         let localIp = 'localhost';
 

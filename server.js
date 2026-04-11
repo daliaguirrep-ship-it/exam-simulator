@@ -73,6 +73,19 @@ app.prepare().then(() => {
             io.to('admin').emit('student-submitted', { ...data, socketId: socket.id });
         });
 
+        // Proctoring Events
+        socket.on('proctoring_status', (data) => {
+            io.to('admin').emit('proctoring_status_update', { ...data, socketId: socket.id });
+        });
+
+        socket.on('proctoring_alert', (data) => {
+            io.to('admin').emit('proctoring_alert_triggered', { ...data, socketId: socket.id });
+        });
+
+        socket.on('exam_fraud_cancel', (data) => {
+            io.to('admin').emit('exam_fraud_cancel_triggered', { ...data, socketId: socket.id });
+        });
+
         socket.on('disconnect', () => {
             console.log('Client disconnected', socket.id);
             io.to('admin').emit('student-disconnected', socket.id);

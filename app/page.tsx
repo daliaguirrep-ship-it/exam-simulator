@@ -22,6 +22,7 @@ export default function Home() {
   const [examLevel, setExamLevel] = useState<'bachillerato' | 'licenciatura'>('bachillerato');
   const [university, setUniversity] = useState<'UNAM' | 'IPN'>('UNAM');
   const [area, setArea] = useState<string>('1');
+  const [examMode, setExamMode] = useState<'libre' | 'supervisado'>('libre');
   const [adminPassword, setAdminPassword] = useState('');
 
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function Home() {
     if (studentName.trim()) {
       sessionStorage.setItem('studentName', studentName);
       sessionStorage.setItem('examLevel', examLevel);
+      sessionStorage.setItem('examMode', examMode);
       if (examLevel === 'licenciatura') {
         sessionStorage.setItem('university', university);
         sessionStorage.setItem('area', area);
@@ -256,6 +258,33 @@ export default function Home() {
                           className="w-full p-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900 placeholder:text-slate-400"
                           placeholder="Ej. Juan Pérez"
                         />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Modo de Examen</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setExamMode('libre')}
+                            className={`p-3 rounded-lg border text-sm font-bold transition-all ${examMode === 'libre'
+                              ? 'bg-indigo-600 text-white border-indigo-600'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                              }`}
+                          >
+                            Modo Libre
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExamMode('supervisado')}
+                            className={`p-3 rounded-lg border text-sm font-bold transition-all flex flex-col items-center justify-center ${examMode === 'supervisado'
+                              ? 'bg-rose-600 text-white border-rose-600'
+                              : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                              }`}
+                          >
+                            <span>Modo Supervisado</span>
+                            <span className="text-[10px] font-normal opacity-80">(Proctoring IA)</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
 

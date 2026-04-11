@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useRouter } from 'next/navigation';
-import { Users, AlertTriangle, CheckCircle, Clock, Ban, Trash2, Eye, X, Layers } from 'lucide-react';
+import { Users, AlertTriangle, CheckCircle, Clock, Ban, Trash2, Eye, X, Layers, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 
 interface Student {
     socketId: string;
@@ -18,6 +18,11 @@ interface Student {
     university?: string | null;
     area?: string | null;
     currentQuestionId?: number;
+    camActive?: boolean;
+    micActive?: boolean;
+    strikes?: number;
+    examMode?: string;
+    proctoringAlerts?: string[];
 }
 
 interface VersionMetaResponse {
@@ -120,8 +125,43 @@ export default function AdminPage() {
                         status: 'active' as const,
                         progress: typeof student.progress === 'number' ? student.progress : 0,
                         currentQuestionId: typeof student.currentQuestionId === 'number' ? student.currentQuestionId : 1,
+                        examMode: student.examMode || 'libre',
+                        strikes: 0,
+                        proctoringAlerts: []
                     },
                 ];
+                studentsRef.current = next;
+                return next;
+            });
+        });
+
+        socketInstance.on('proctoring_status_update', (data: { socketId: string, camActive: boolean, micActive: boolean, strikes: number }) => {
+            setStudents(prev => {
+                const next = prev.map(s => 
+                    s.socketId === data.socketId 
+                    ? { ...s, camActive: data.camActive, micActive: data.micActive, strikes: data.strikes }
+                    : s
+                );
+                studentsRef.current = next;
+                return next;
+            });
+        });
+
+        socketInstance.on('proctoring_alert_triggered', (data: { socketId: string, type: string, volume?: number }) => {
+            setStudents(prev => {
+                const next = prev.map(s => {
+                    if (s.socketId === data.socketId) {
+                        const alertMsg = data.type === 'noise' 
+                            ? `Ruido detectado (Vol: ${Math.round(data.volume || 0)})` 
+                            : `Alerta: ${data.type}`;
+                        
+                        return { 
+                            ...s, 
+                            proctoringAlerts: [...(s.proctoringAlerts || []), alertMsg] 
+                        };
+                    }
+                    return s;
+                });
                 studentsRef.current = next;
                 return next;
             });
@@ -413,10 +453,49 @@ export default function AdminPage() {
                                 </div>
                             )}
 
-                            <div className="flex items-center gap-2 text-sm text-slate-600">
-                                <Clock size={16} />
-                                <span>Version: {student.version || 'A'}</span>
+                            <div className="flex items-center gap-2 text-sm text-slate-600 flex-wrap">
+                                <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded text-xs font-semibold">
+                                    <Clock size={12} />
+                                    <span>Ver. {student.version || 'A'}</span>
+                                </div>
+                                {student.examLevel && (
+                                    <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${student.examLevel === 'licenciatura' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                        {student.examLevel === 'licenciatura' ? 'Universidad' : 'Bachillerato'}
+                                    </span>
+                                )}
+                                {student.university && (
+                                    <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wider ${student.university === 'UNAM' ? 'bg-yellow-100 text-yellow-800' : 'bg-rose-100 text-rose-800'}`}>
+                                        {student.university} {student.area ? `(${student.area})` : ''}
+                                    </span>
+                                )}
                             </div>
+
+                            {student.examMode === 'supervisado' && (
+                                <div className="flex items-center gap-3 mt-2 bg-slate-50 p-2 rounded border border-slate-200">
+                                    <div className="flex items-center gap-1 text-xs font-medium">
+                                        {student.camActive ? <Video size={14} className="text-emerald-500" /> : <VideoOff size={14} className="text-rose-500" />}
+                                        <span className={student.camActive ? 'text-emerald-700' : 'text-rose-700'}>Cam</span>
+                                    </div>
+                                    <div className="flex items-center gap-1 text-xs font-medium">
+                                        {student.micActive ? <Mic size={14} className="text-emerald-500" /> : <MicOff size={14} className="text-rose-500" />}
+                                        <span className={student.micActive ? 'text-emerald-700' : 'text-rose-700'}>Mic</span>
+                                    </div>
+                                    <div className="ml-auto flex items-center gap-1 text-xs font-bold">
+                                        <span className={student.strikes && student.strikes > 0 ? 'text-rose-600' : 'text-slate-400'}>
+                                            Strikes: {student.strikes || 0}/3
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
+
+                            {student.proctoringAlerts && student.proctoringAlerts.length > 0 && (
+                                <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-2 rounded flex flex-col gap-1 mt-2">
+                                    <div className="font-bold flex items-center gap-1"><AlertTriangle size={12}/> Alertas IA:</div>
+                                    {student.proctoringAlerts.slice(-2).map((alert, idx) => (
+                                        <div key={idx} className="truncate">• {alert}</div>
+                                    ))}
+                                </div>
+                            )}
 
                             {student.status === 'active' && (
                                 <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3">

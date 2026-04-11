@@ -7,6 +7,7 @@ import { Menu, ChevronLeft, ChevronRight, CheckCircle, Ban } from 'lucide-react'
 import Timer from '@/components/Timer';
 import QuestionCard from '@/components/QuestionCard';
 import QuestionNav from '@/components/QuestionNav';
+import { useProctoring } from '@/hooks/useProctoring';
 
 // Mock Data Generator (Replace with JSON loading later)
 const VERSIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
@@ -25,8 +26,31 @@ export default function ExamenPage() {
     const [examCancelled, setExamCancelled] = useState(false);
     const [version, setVersion] = useState('A');
     const [examEndTimeMs, setExamEndTimeMs] = useState<number | null>(null);
+    const [examMode, setExamMode] = useState('libre');
+    const [fraudReason, setFraudReason] = useState<string | null>(null);
 
     const socketRef = useRef<Socket | null>(null);
+
+    const handleFraudDetected = (reason: string) => {
+        setExamCancelled(true);
+        setFraudReason(reason);
+        if (socketRef.current) {
+            socketRef.current.emit('exam_fraud_cancel', { reason });
+            // Let it disconnect organically or disconnect after delay if needed
+        }
+    };
+
+    const handleNoiseDetected = (volume: number) => {
+        if (socketRef.current) {
+            socketRef.current.emit('proctoring_alert', { type: 'noise', volume });
+        }
+    };
+
+    const { strikes, hasPermissions, requestFullScreen, streamRef } = useProctoring({
+        onFraudDetected: handleFraudDetected,
+        onNoiseDetected: handleNoiseDetected,
+        mode: examMode
+    });
 
     const getProgressCount = () => Object.keys(answers).length;
 
@@ -79,6 +103,8 @@ export default function ExamenPage() {
         const level = sessionStorage.getItem('examLevel') || 'bachillerato';
         const university = sessionStorage.getItem('university');
         const area = sessionStorage.getItem('area');
+        const mode = sessionStorage.getItem('examMode') || 'libre';
+        setExamMode(mode);
 
         // Load questions
         // Add timestamp to prevent caching
@@ -123,6 +149,7 @@ export default function ExamenPage() {
                 examLevel: level,
                 university,
                 area,
+                examMode: mode
             });
 
             // Initial sync so admin can immediately show question 1
@@ -160,6 +187,25 @@ export default function ExamenPage() {
         document.addEventListener('contextmenu', handleContext);
         return () => document.removeEventListener('contextmenu', handleContext);
     }, []);
+
+    // Emit Proctoring Telemetry periodically
+    useEffect(() => {
+        if (!socketRef.current || examMode !== 'supervisado') return;
+        
+        const interval = setInterval(() => {
+            const isCamActive = streamRef.current?.getVideoTracks()[0]?.readyState === 'live';
+            const isMicActive = streamRef.current?.getAudioTracks()[0]?.readyState === 'live';
+
+            socketRef.current?.emit('proctoring_status', {
+                camActive: isCamActive,
+                micActive: isMicActive,
+                strikes,
+                faceDetected: true // Place holder for future AI facial mesh
+            });
+        }, 5000); // sync every 5 secs
+
+        return () => clearInterval(interval);
+    }, [strikes, examMode, streamRef]);
 
     const handleSelectOption = (option: string) => {
         const newAnswers = { ...answers, [currentQuestionId]: option };
@@ -215,7 +261,12 @@ export default function ExamenPage() {
                     </div>
                     <h1 className="text-3xl font-bold text-slate-800 mb-4">Examen Cancelado</h1>
                     <p className="text-slate-500 mb-8">
-                        Tu examen ha sido cancelado por el administrador.
+                        {fraudReason ? (
+                            <span className="font-semibold text-red-600 block mb-2">{fraudReason}</span>
+                        ) : (
+                            "Tu examen ha sido cancelado por el administrador."
+                        )}
+                        Si crees que esto es un error, por favor contacta al supervisor.
                     </p>
                     <button
                         onClick={() => router.push('/')}

@@ -4,7 +4,8 @@ import { startAudioMonitoring } from '@/lib/audioMonitor';
 export function useProctoring({ 
   onFraudDetected, 
   onNoiseDetected,
-  mode = 'libre' 
+  mode = 'libre',
+  isDevMode = false
 }: { 
   onFraudDetected: (reason: string) => void, 
   onNoiseDetected?: (volume: number) => void,

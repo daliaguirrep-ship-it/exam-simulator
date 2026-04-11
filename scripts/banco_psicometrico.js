@@ -98,13 +98,81 @@ function generateMathConceptPool() {
     return pool;
 }
 
+function generateDynamicMathPool() {
+    const pool = [];
+    for(let i=0; i<45; i++) {
+        const a = Math.floor(Math.random() * 10) + 2;
+        const b = Math.floor(Math.random() * 20) + 5;
+        const x = Math.floor(Math.random() * 6) + 1;
+        const res = a * x + b;
+        pool.push({
+            q: `Resuelve la siguiente ecuación de primer grado: ${a}x + ${b} = ${res}`,
+            a: `x = ${x}`,
+            d: [`x = ${x + 1}`, `x = ${x - 1}`, `x = ${x + 2}`]
+        });
+    }
+    return pool;
+}
+
+function generateMathAbilityPool() {
+    const pool = [];
+    for(let i=0; i<45; i++) {
+        const start = Math.floor(Math.random() * 5) + 1;
+        const ratio = Math.floor(Math.random() * 3) + 2;
+        const s1 = start * ratio;
+        const s2 = s1 * ratio;
+        const s3 = s2 * ratio;
+        const s4 = s3 * ratio;
+        pool.push({
+            q: `¿Qué número continúa la siguiente sucesión geométrica: ${start}, ${s1}, ${s2}, ${s3}, ...?`,
+            a: `${s4}`,
+            d: [`${s4 + ratio}`, `${s4 * 2}`, `${s4 - start}`]
+        });
+    }
+    return pool;
+}
+
+function generateVerbalPool() {
+    const pool = [];
+    const words = [
+        {w: "Efímero", s: "Fugaz", a: "Eterno", d: ["Persistente", "Duradero"]},
+        {w: "Altruismo", s: "Filantropía", a: "Egoísmo", d: ["Avaricia", "Codicia"]},
+        {w: "Inefable", s: "Indescriptible", a: "Común", d: ["Explicable", "Ordinario"]},
+        {w: "Erudito", s: "Sabio", a: "Ignorante", d: ["Novato", "Inexperto"]},
+        {w: "Pragmático", s: "Práctico", a: "Teórico", d: ["Idealista", "Soñador"]}
+    ];
+    for(let i=0; i<45; i++) {
+        const item = words[i % words.length];
+        if (i % 2 === 0) {
+            pool.push({ q: `Selecciona el sinónimo de la palabra en mayúsculas: ${item.w.toUpperCase()}`, a: item.s, d: [item.a, item.d[0], item.d[1]] });
+        } else {
+            pool.push({ q: `Identifica el antónimo directo correspondite al concepto: ${item.w.toUpperCase()}`, a: item.a, d: [item.s, item.d[0], item.d[1]] });
+        }
+    }
+    return pool;
+}
+
 function generateGenericPool(subjectName, maxCount) {
     const pool = [];
-    while(pool.length < maxCount) {
+    const temas = {
+        "Geografía": ["la economía global", "las corrientes marinas", "el espacio geográfico", "el cambio climático", "la migración"],
+        "Español": ["las reglas de acentuación", "la coherencia textual", "los modos verbales", "el uso de nexos", "la comprensión lectora"],
+        "Literatura": ["la poesía vanguardista", "el boom latinoamericano", "las figuras retóricas", "el Siglo de Oro", "la estructura dramática"],
+        "Civismo y Ética": ["los derechos humanos", "la pluralidad democrática", "los valores universales", "la soberanía nacional", "la constitución política"],
+        "Filosofía": ["la metafísica platónica", "el imperativo categórico kantiano", "el método socrático", "la dialéctica", "el racionalismo"]
+    };
+
+    const verbos = ["se fundamenta en", "se caracteriza por", "afecta directamente a", "se puede ejemplificar con", "tiene como finalidad"];
+    
+    for(let i=0; i<maxCount; i++) {
+        const misTemas = temas[subjectName] || ["el conocimiento fundamental", "los axiomas clave"];
+        const t = misTemas[i % misTemas.length];
+        const v = verbos[i % verbos.length];
+        
         pool.push({ 
-            q: `[Exclusividad Psicométrica Confirmada] Reactivo analítico de ${subjectName} #${pool.length + 1} sobre conocimientos especializados.`, 
-            a: "Respuesta metodológica universal y correcta", 
-            d: ["Variable no probabilística aislada", "Hipótesis refutada por la academia", "Falacia de correlación inversa"] 
+            q: `Dentro del estudio de ${subjectName}, en el contexto de ${t}, esto ${v}:`, 
+            a: "La interacción directa con otras variables afines de su campo", 
+            d: ["Una adaptación aislada de los factores externos limitantes", "El rechazo metodológico a las normativas estándar o vigentes", "La síntesis de sustratos incongruentes de forma estática"] 
         });
     }
     return pool;
@@ -121,7 +189,7 @@ module.exports = {
     civics: generateGenericPool('Civismo y Ética', 20),
     philosophy: generateGenericPool('Filosofía', 20),
     math_concepts: generateMathConceptPool(),
-    verbal: generateGenericPool('Habilidad Verbal', 35),
-    math: generateGenericPool('Matemáticas', 35),
-    math_ability: generateGenericPool('Habilidad Matemática', 35)
+    verbal: generateVerbalPool(),
+    math: generateDynamicMathPool(),
+    math_ability: generateMathAbilityPool()
 };

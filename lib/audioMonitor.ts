@@ -1,4 +1,4 @@
-export function startAudioMonitoring(stream: MediaStream, onNoiseDetected: (volume: number) => void) {
+export function startAudioMonitoring(stream: MediaStream, onNoiseDetected: (volume: number) => void, onVolumeTick?: (volume: number) => void) {
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContextClass) {
         console.warn('Web Audio API not supported in this browser.');
@@ -18,6 +18,7 @@ export function startAudioMonitoring(stream: MediaStream, onNoiseDetected: (volu
 
     let animationFrameId: number;
     let lastAlertTime = 0;
+    let lastTickTime = 0;
 
     const checkVolume = () => {
         analyser.getByteFrequencyData(dataArray);
@@ -30,10 +31,16 @@ export function startAudioMonitoring(stream: MediaStream, onNoiseDetected: (volu
         const averageVolume = sum / bufferLength;
         const now = Date.now();
         
-        // Emitir alerta si hay ruido (evitando emitir cientos por segundo)
+        // Emitir alerta si hay ruido alto constante o repentino, pero no tan de golpe
         if (averageVolume > NOISE_THRESHOLD && now - lastAlertTime > 3000) {
             onNoiseDetected(averageVolume);
             lastAlertTime = now;
+        }
+
+        // Emitir nivel de volumen crudo cada 250ms para las barras visuales
+        if (onVolumeTick && now - lastTickTime > 250) {
+            onVolumeTick(averageVolume);
+            lastTickTime = now;
         }
 
         animationFrameId = requestAnimationFrame(checkVolume);

@@ -12,6 +12,7 @@ export function useProctoring({
 }) {
   const [strikes, setStrikes] = useState(0);
   const [hasPermissions, setHasPermissions] = useState(false);
+  const [currentVolume, setCurrentVolume] = useState(0);
   const maxStrikes = 3;
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -29,7 +30,7 @@ export function useProctoring({
 
         // Iniciar monitoreo de audio si hay callback
         if (onNoiseDetected) {
-            cleanupAudio = startAudioMonitoring(stream, onNoiseDetected);
+            cleanupAudio = startAudioMonitoring(stream, onNoiseDetected, setCurrentVolume);
         }
 
       } catch (err) {
@@ -84,5 +85,5 @@ export function useProctoring({
     }
   };
 
-  return { strikes, hasPermissions, requestFullScreen, streamRef };
+  return { strikes, hasPermissions, requestFullScreen, streamRef, currentVolume };
 }

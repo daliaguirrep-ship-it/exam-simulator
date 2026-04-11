@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { io, Socket } from 'socket.io-client';
-import { Menu, ChevronLeft, ChevronRight, CheckCircle, Ban } from 'lucide-react';
+import { Menu, ChevronLeft, ChevronRight, CheckCircle, Ban, Mic, Video as VideoIcon } from 'lucide-react';
 import Timer from '@/components/Timer';
 import QuestionCard from '@/components/QuestionCard';
 import QuestionNav from '@/components/QuestionNav';
@@ -12,6 +12,46 @@ import { useProctoring } from '@/hooks/useProctoring';
 // Mock Data Generator (Replace with JSON loading later)
 const VERSIONS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 const EXAM_DURATION_SECONDS = 10800; // 3 horas
+
+function FloatingVideo({ stream, volume }: { stream: MediaStream | null, volume: number }) {
+    const videoRef = useRef<HTMLVideoElement>(null);
+    useEffect(() => {
+        if (videoRef.current && stream) {
+            videoRef.current.srcObject = stream;
+        }
+    }, [stream]);
+
+    if (!stream) return null;
+
+    return (
+        <div className="fixed bottom-4 right-4 w-48 bg-slate-900 rounded-xl overflow-hidden shadow-2xl border-4 border-slate-800 z-50">
+            <video 
+                ref={videoRef} 
+                autoPlay 
+                muted 
+                playsInline 
+                className="w-full h-32 object-cover"
+            />
+            <div className="bg-slate-800 text-white p-2 text-xs flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1 font-bold text-slate-300">
+                        <VideoIcon size={12} className="text-emerald-400" />
+                        Monitoreo
+                    </span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Mic size={12} className={volume > 50 ? "text-rose-400" : "text-emerald-400"} />
+                    <div className="flex-1 bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div 
+                            className={`h-full transition-all duration-75 ${volume > 50 ? 'bg-rose-500' : 'bg-emerald-500'}`} 
+                            style={{ width: `${Math.min(100, volume)}%` }} 
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function ExamenPage() {
     const router = useRouter();
@@ -46,7 +86,7 @@ export default function ExamenPage() {
         }
     };
 
-    const { strikes, hasPermissions, requestFullScreen, streamRef } = useProctoring({
+    const { strikes, hasPermissions, requestFullScreen, streamRef, currentVolume } = useProctoring({
         onFraudDetected: handleFraudDetected,
         onNoiseDetected: handleNoiseDetected,
         mode: examMode
@@ -392,6 +432,10 @@ export default function ExamenPage() {
                 onClose={() => setIsNavOpen(false)}
                 isOpen={isNavOpen}
             />
+
+            {examMode === 'supervisado' && (
+                <FloatingVideo stream={streamRef.current} volume={currentVolume} />
+            )}
         </div>
     );
 }

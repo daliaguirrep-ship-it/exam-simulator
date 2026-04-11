@@ -121,5 +121,7 @@ module.exports = {
     civics: generateGenericPool('Civismo y Ética', 20),
     philosophy: generateGenericPool('Filosofía', 20),
     math_concepts: generateMathConceptPool(),
-    verbal: generateGenericPool('Habilidad Verbal', 35)
+    verbal: generateGenericPool('Habilidad Verbal', 35),
+    math: generateGenericPool('Matemáticas', 35),
+    math_ability: generateGenericPool('Habilidad Matemática', 35)
 };

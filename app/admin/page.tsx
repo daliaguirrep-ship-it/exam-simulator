@@ -44,6 +44,7 @@ interface VersionMetaResponse {
 }
 
 export default function AdminPage() {
+    const router = useRouter();
     const [socket, setSocket] = useState<Socket | null>(null);
     const [students, setStudents] = useState<Student[]>([]);
     const [isConnected, setIsConnected] = useState(false);
@@ -370,6 +371,12 @@ export default function AdminPage() {
                 </div>
 
                 <div className="flex items-center gap-4">
+                    <button
+                        onClick={() => router.push('/')}
+                        className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700"
+                    >
+                        Volver a Inicio
+                    </button>
                     <button
                         onClick={() => {
                             setShowVersionsModal(true);

@@ -34,147 +34,7 @@ const subjects = [
 
 const psychoBanks = require('./banco_psicometrico');
 
-
-// --- Generators ---
-
-function generateVerbalAbilityQ(index) {
-    const type = index % 3;
-    if (type === 0 && vocabWords.length > 0) {
-        const item = vocabWords[index % vocabWords.length];
-        return {
-            pregunta: `Seleccione el sinónimo de la palabra: ${item.word.toUpperCase()}`,
-            correcta: item.syn,
-            distractores: item.dist
-        };
-    } else if (type === 1 && vocabWords.length > 0) {
-        const item = vocabWords[index % vocabWords.length];
-        return {
-            pregunta: `Seleccione el antónimo de la palabra: ${item.word.toUpperCase()}`,
-            correcta: item.ant,
-            distractores: item.dist
-        };
-    } else {
-        const item = analogies[index % analogies.length];
-        return {
-            pregunta: `Complete la analogía: ${item.q}`,
-            correcta: item.a,
-            distractores: item.d
-        };
-    }
-}
-
-function generateMathAbilityQ(index) {
-    const type = index % 3;
-    if (type === 0) {
-        // Sucesiones
-        const ratio = randomInt(2, 4);
-        const start = randomInt(1, 4);
-        const series = [start, start * ratio, start * ratio * ratio, start * Math.pow(ratio, 3)];
-        const next = start * Math.pow(ratio, 4);
-        return {
-            pregunta: `¿Qué número sigue en la sucesión geométrica: ${series.join(', ')}, ...?`,
-            correcta: next.toString(),
-            distractores: [(next + ratio).toString(), (next * 2).toString(), (next - 1).toString()]
-        };
-    } else if (type === 1) {
-        // Spatial reasoning
-        return {
-            pregunta: "Si se despliega un cubo, ¿cuántas caras cuadradas en total lo conforman?",
-            correcta: "6",
-            distractores: ["4", "8", "5"]
-        };
-    } else {
-        // Probabilidad
-        const a = randomInt(3, 7);
-        const b = randomInt(2, 6);
-        const total = a + b;
-        return {
-            pregunta: `En una urna hay ${a} canicas rojas y ${b} azules. ¿Cuál es la probabilidad de sacar una roja al azar?`,
-            correcta: `${a}/${total}`,
-            distractores: [`${b}/${total}`, `${a}/100`, "1/2"]
-        };
-    }
-}
-
-function generateMathQ() {
-    const type = randomInt(0, 3);
-    if (type === 0) { // Sistema de ecuaciones 2x2
-        const x = randomInt(1, 5);
-        const y = randomInt(1, 5);
-        const eq1 = x + y;
-        const eq2 = x - y;
-        return {
-            pregunta: `Resuelve el sistema: x + y = ${eq1} ; x - y = ${eq2}. ¿Cuál es el valor de x?`,
-            correcta: x.toString(),
-            distractores: [y.toString(), (x + 1).toString(), (x * 2).toString()]
-        };
-    } else if (type === 1) { // Teorema de Pitágoras
-        const scale = randomInt(1, 3);
-        const c1 = 3 * scale;
-        const c2 = 4 * scale;
-        const h = 5 * scale;
-        return {
-            pregunta: `En un triángulo rectángulo, los catetos miden ${c1} m y ${c2} m. ¿Cuánto mide su hipotenusa?`,
-            correcta: `${h} m`,
-            distractores: [`${h + 2} m`, `${h - 1} m`, `${c1 + c2} m`]
-        };
-    } else if (type === 2) { // Porcentajes
-        const price = randomInt(20, 80) * 10;
-        const discount = randomInt(1, 4) * 10;
-        const finalP = price * (1 - discount/100);
-        return {
-            pregunta: `Un artículo cuesta $${price}. Con un ${discount}% de descuento, ¿cuál es su precio final?`,
-            correcta: `$${finalP}`,
-            distractores: [`$${price - discount}`, `$${finalP + 50}`, `$${price * (discount/100)}`]
-        };
-    } else { // Ángulos de polígonos
-        return {
-            pregunta: "¿Cuánto es la suma de los ángulos internos de un triángulo?",
-            correcta: "180°",
-            distractores: ["360°", "90°", "100°"]
-        };
-    }
-}
-
-function generateVerbalAbilityQ(index, localState) {
-    const isVocab = index % 2 === 0;
-    if (isVocab) {
-        const item = localState.verbal[index % localState.verbal.length];
-        return {
-            pregunta: `Reactivo de Habilidad Verbal: ${item.q}`,
-            correcta: item.a,
-            distractores: item.d
-        };
-    } else {
-        const item = localState.verbal[(index + 1) % localState.verbal.length];
-        return {
-            pregunta: `Analogía de Pensamiento Analítico: ${item.q}`,
-            correcta: item.a,
-            distractores: item.d
-        };
-    }
-}
-
-function generateSubjectQ(subject, index, localState) {
-    let pool = localState.generic;
-    if (subject === "HISTORIA") pool = localState.history;
-    else if (subject === "BIOLOGÍA") pool = localState.biology;
-    else if (subject === "QUÍMICA") pool = localState.chemistry;
-    else if (subject === "FÍSICA") pool = localState.physics;
-    else if (subject === "GEOGRAFÍA") pool = localState.geography;
-    else if (subject === "FORMACIÓN CÍVICA Y ÉTICA") pool = localState.civics;
-    else if (subject === "ESPAÑOL") pool = localState.spanish;
-
-    if (pool.length === 0) pool = localState.generic;
-    const item = pool[index % pool.length];
-    
-    return {
-        pregunta: item.q,
-        correcta: item.a,
-        distractores: item.d
-    };
-}
-
+// No more procedural random functions. All data is pulled via `.pop()` from thoroughly pre-shuffled banks.
 
 // --- Main Generation Loop ---
 
@@ -196,6 +56,8 @@ versions.forEach(ver => {
         spanish: shuffle([...psychoBanks.spanish]),
         civics: shuffle([...psychoBanks.civics]),
         verbal: shuffle([...psychoBanks.verbal]),
+        math: shuffle([...psychoBanks.math]),
+        math_ability: shuffle([...psychoBanks.math_ability]),
         generic: shuffle([...psychoBanks.geography]) // fallback
     };
 
@@ -206,17 +68,31 @@ versions.forEach(ver => {
     }
 
     localSubjects.forEach(subj => {
+        // Map abstract subject names to valid localState keys
+        let poolKey = 'generic';
+        if (subj.name === "HISTORIA") poolKey = 'history';
+        else if (subj.name === "BIOLOGÍA") poolKey = 'biology';
+        else if (subj.name === "QUÍMICA") poolKey = 'chemistry';
+        else if (subj.name === "FÍSICA") poolKey = 'physics';
+        else if (subj.name === "GEOGRAFÍA") poolKey = 'geography';
+        else if (subj.name === "ESPAÑOL") poolKey = 'spanish';
+        else if (subj.name.includes("MATEMÁTICA") && !subj.name.includes("HABILIDAD")) poolKey = 'math';
+        else if (subj.name.includes("HABILIDAD MATEMÁTICA")) poolKey = 'math_ability';
+        else if (subj.name.includes("HABILIDAD VERBAL")) poolKey = 'verbal';
+        else if (subj.name.includes("CÍVICA") || subj.name.includes("ÉTICA")) poolKey = 'civics';
+
         for (let i = 0; i < subj.count; i++) {
-            let qData;
-            if (subj.name === "HABILIDAD VERBAL") {
-                qData = generateVerbalAbilityQ(i, localState);
-            } else if (subj.name === "HABILIDAD MATEMÁTICA") {
-                qData = generateMathAbilityQ(i + (ver.charCodeAt(0)));
-            } else if (subj.name === "MATEMÁTICAS") {
-                qData = generateMathQ();
-            } else {
-                qData = generateSubjectQ(subj.name, i, localState);
+            // Guarantee NO duplicates within the same mock exam run by shrinking the array using .pop()
+            let rawQData = localState[poolKey].pop();
+            if (!rawQData) {
+                 rawQData = localState.generic.pop() || { q: "Fallback Error", a: "OK", d: ["NO"] };
             }
+
+            const qData = {
+                 pregunta: rawQData.q,
+                 correcta: rawQData.a,
+                 distractores: rawQData.d
+            };
 
             // Shuffle options
             const options = shuffle([qData.correcta, ...qData.distractores]);

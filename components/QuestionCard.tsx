@@ -7,6 +7,7 @@ interface Question {
     materia: string;
     pregunta: string;
     opciones: string[];
+    respuestaCorrecta?: string;
 }
 
 interface QuestionCardProps {
@@ -15,9 +16,10 @@ interface QuestionCardProps {
     onSelectOption: (option: string) => void;
     onMarkDoubt: () => void;
     isMarked: boolean;
+    isDevMode?: boolean;
 }
 
-export default function QuestionCard({ question, selectedOption, onSelectOption, onMarkDoubt, isMarked }: QuestionCardProps) {
+export default function QuestionCard({ question, selectedOption, onSelectOption, onMarkDoubt, isMarked, isDevMode = false }: QuestionCardProps) {
     return (
         <motion.div
             key={question.id}
@@ -46,15 +48,21 @@ export default function QuestionCard({ question, selectedOption, onSelectOption,
                 {question.opciones.map((opcion, idx) => {
                     const letter = String.fromCharCode(65 + idx); // A, B, C, D
                     const isSelected = selectedOption === letter;
+                    const isCorrect = question.respuestaCorrecta === letter;
+                    
+                    let bgClass = isSelected
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                        : 'border-slate-100 hover:border-indigo-200 hover:bg-slate-50 text-slate-600';
+                        
+                    if (isDevMode && isCorrect) {
+                        bgClass = 'border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)] bg-emerald-50 text-emerald-900 font-bold';
+                    }
 
                     return (
                         <button
                             key={letter}
                             onClick={() => onSelectOption(letter)}
-                            className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-4 group ${isSelected
-                                    ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
-                                    : 'border-slate-100 hover:border-indigo-200 hover:bg-slate-50 text-slate-600'
-                                }`}
+                            className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-4 group ${bgClass}`}
                         >
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-600'
                                 }`}>

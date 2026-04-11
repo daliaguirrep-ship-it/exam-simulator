@@ -8,7 +8,8 @@ export function useProctoring({
 }: { 
   onFraudDetected: (reason: string) => void, 
   onNoiseDetected?: (volume: number) => void,
-  mode?: string 
+  mode?: string,
+  isDevMode?: boolean
 }) {
   const [strikes, setStrikes] = useState(0);
   const [hasPermissions, setHasPermissions] = useState(false);
@@ -17,7 +18,7 @@ export function useProctoring({
   const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
-    if (mode !== 'supervisado') return;
+    if (isDevMode || mode !== 'supervisado') return;
 
     let cleanupAudio: () => void = () => {};
 
@@ -75,7 +76,7 @@ export function useProctoring({
         streamRef.current.getTracks().forEach(track => track.stop());
       }
     };
-  }, [mode, onFraudDetected, onNoiseDetected]);
+  }, [mode, isDevMode, onFraudDetected, onNoiseDetected]);
 
   const requestFullScreen = () => {
     if (document.documentElement.requestFullscreen) {

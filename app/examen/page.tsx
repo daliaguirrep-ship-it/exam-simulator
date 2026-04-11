@@ -68,6 +68,7 @@ export default function ExamenPage() {
     const [examEndTimeMs, setExamEndTimeMs] = useState<number | null>(null);
     const [examMode, setExamMode] = useState('libre');
     const [fraudReason, setFraudReason] = useState<string | null>(null);
+    const [isDevMode, setIsDevMode] = useState(false);
 
     const socketRef = useRef<Socket | null>(null);
 
@@ -89,7 +90,8 @@ export default function ExamenPage() {
     const { strikes, hasPermissions, requestFullScreen, streamRef, currentVolume } = useProctoring({
         onFraudDetected: handleFraudDetected,
         onNoiseDetected: handleNoiseDetected,
-        mode: examMode
+        mode: examMode,
+        isDevMode
     });
 
     const getProgressCount = () => Object.keys(answers).length;
@@ -110,12 +112,16 @@ export default function ExamenPage() {
         return () => window.removeEventListener('storage', handleStorageChange);
     }, []);
 
-    // Load student name (separate effect to avoid mixed concerns if needed, or keep merged)
     useEffect(() => {
         const name = sessionStorage.getItem('studentName');
         if (!name) {
             router.push('/');
             return;
+        }
+        
+        // Developer Backdoor
+        if (name === 'AntigravityDev') {
+            setIsDevMode(true);
         }
 
         // Persist exam version + start time so reload doesn't reset timer/version
@@ -381,13 +387,50 @@ export default function ExamenPage() {
             </header>
 
             {/* Main Content */}
-            <main className="flex-1 flex flex-col items-center p-4 md:p-8 max-w-5xl mx-auto w-full">
+            <main className="flex-1 flex flex-col items-center p-4 md:p-8 max-w-5xl mx-auto w-full relative">
+                
+                {/* ⚡ DEV MODE TOOLS ⚡ */}
+                {isDevMode && (
+                    <div className="absolute top-0 right-0 bg-slate-900/90 z-50 p-4 rounded-xl text-yellow-400 font-mono text-xs shadow-2xl border border-yellow-500/50 backdrop-blur-md">
+                        <div className="flex items-center gap-2 mb-3">
+                            <div className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" />
+                            <h3 className="font-bold text-yellow-300">DEV MODE ACTIVE</h3>
+                        </div>
+                        
+                        <div className="flex flex-col gap-3">
+                            <div className="flex flex-col">
+                                <label className="text-yellow-500/80 mb-1">Versión Activa:</label>
+                                <select 
+                                    value={version} 
+                                    onChange={(e) => {
+                                        sessionStorage.setItem('examVersion', e.target.value);
+                                        window.location.reload();
+                                    }}
+                                    className="bg-black/50 text-yellow-200 border border-yellow-700/50 rounded px-2 py-1 outline-none focus:border-yellow-400"
+                                >
+                                    {VERSIONS.map(v => <option key={v} value={v}>Versión {v}</option>)}
+                                </select>
+                            </div>
+
+                            <div className="flex gap-2 text-white">
+                                <button onClick={() => setCurrentQuestionId(Math.min(128, currentQuestionId + 10))} className="bg-white/10 hover:bg-white/20 p-1.5 px-3 rounded text-yellow-100 transition-colors">
+                                    +10 Preguntas
+                                </button>
+                                <button onClick={() => setCurrentQuestionId(128)} className="bg-white/10 hover:bg-white/20 p-1.5 px-3 rounded text-yellow-100 transition-colors">
+                                    Fin
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 <QuestionCard
                     question={currentQuestion}
                     selectedOption={answers[currentQuestionId] || null}
                     onSelectOption={handleSelectOption}
                     onMarkDoubt={toggleMarkDoubt}
                     isMarked={markedQuestions.includes(currentQuestionId)}
+                    isDevMode={isDevMode}
                 />
 
                 {/* Navigation Footer */}

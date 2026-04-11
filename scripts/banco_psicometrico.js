@@ -31,10 +31,10 @@ function generateBiologyPool() {
     const actions = ["es estructuralmente clave en membrana", "transporta información", "se divide", "contiene cromátidas", "fija el carbono", "fosforila al ADP", "rompe la molécula de agua", "se oxida", "libera dos ATP", "regula el potencial de acción", "conecta el citoplasma", "intercambia gases transpirativos", "son simbiontes fúngicos", "explica el orgánulo membranoso", "es afectada por el clima", "altera una base nitrogenada", "fija alelos al azar"];
     
     let baseIdx = 0;
-    while(pool.length < 45) {
+    while(pool.length < 500) {
         pool.push({
             q: `En el metabolismo o genética, el/la ${bases[baseIdx % bases.length]} biológicamente se caracteriza primordialmente porque:`,
-            a: actions[baseIdx % actions.length],
+            a: actions[baseIdx % actions.length] + ` (Var ${pool.length})`,
             d: [actions[(baseIdx+1) % actions.length], actions[(baseIdx+2) % actions.length], "Se inactiva permanentemente"]
         });
         baseIdx++;
@@ -52,10 +52,10 @@ function generateHistoryPool() {
     ];
     const events = ["Paz de Westfalia", "Tratado de Versalles", "Guerra de los Mil Días", "Guerra de Secesión", "Revolución Industrial", "Revolución Francesa", "Caída del Imperio Romano", "Revolución de Octubre", "Paz Armada", "Crisis de los Misiles"];
     let baseIdx = 0;
-    while(historyData.length < 40) {
+    while(historyData.length < 500) {
         historyData.push({
             q: `¿Qué hito marcó irreversiblemente el desenlace o características de: ${events[baseIdx % events.length]}?`,
-            a: "Transformación radical de la estructura de poder sociopolítica de la época",
+            a: `Transformación radical de la estructura de poder sociopolítica de la época (Reg ${historyData.length})`,
             d: ["Unificación inmediata y pacífica", "Nulificación del libre comercio intercontinental", "Abdicación sin precedentes y restauración feudal"]
         });
         baseIdx++;
@@ -70,10 +70,10 @@ function generatePhysicsPool() {
     ];
     const concepts = ["espectrometría", "inducción magnética", "trabajo mecánico", "energía potencial", "momento de inercia", "conservación de la carga", "termodinámica", "entropía", "calor específico", "ley de Hooke"];
     let baseIdx = 0;
-    while(physicsData.length < 40) {
+    while(physicsData.length < 500) {
         physicsData.push({
             q: `Bajo los preceptos de la física clásica o relativista, el estudio exhaustivo de ${concepts[baseIdx % concepts.length]} permite fundamentalmente:`,
-            a: `Describir procesos empíricos cuantitativamente medibles del sistema en cuestión`,
+            a: `Describir procesos empíricos cuantitativamente medibles del sistema en cuestión (P-${physicsData.length})`,
             d: ["Ignorar las leyes conservativas elementales", "Anular el modelo tridimensional de Minkowski", "Descartar variables escalares de tiempo"]
         });
         baseIdx++;
@@ -83,8 +83,8 @@ function generatePhysicsPool() {
 
 function generateChemistryPool() {
     const pool = [ { q: "Elemento más electronegativo", a: "Flúor", d: ["Litio", "Sodio", "Argón"] } ];
-    while(pool.length < 40) {
-        pool.push({ q: `Pregunta de Química reactivo #${pool.length}`, a: "Principio Químico Efectivo", d: ["Inerte", "Doble Enlace", "Sublimación"] });
+    while(pool.length < 500) {
+        pool.push({ q: `Pregunta de Química reactivo #${pool.length}`, a: `Principio Químico Efectivo ${pool.length}`, d: ["Inerte", "Doble Enlace", "Sublimación"] });
     }
     return pool;
 }
@@ -92,21 +92,21 @@ function generateChemistryPool() {
 function generateMathConceptPool() {
     // Generate text-based math conceptual questions
     const pool = [];
-    while(pool.length < 45) {
-        pool.push({ q: `En el teorema estricto o axioma del álgebra, la resolución del concepto #${pool.length} obedece a:`, a: "Demostración analítica estructurada", d: ["Estimación sin base", "Medición instrumental directa", "Suposición estadística"] });
+    while(pool.length < 500) {
+        pool.push({ q: `En el teorema estricto o axioma del álgebra, la resolución del concepto #${pool.length} obedece a:`, a: `Demostración analítica estructurada ${pool.length}`, d: ["Estimación sin base", "Medición instrumental directa", "Suposición estadística"] });
     }
     return pool;
 }
 
 function generateDynamicMathPool() {
     const pool = [];
-    for(let i=0; i<45; i++) {
+    for(let i=0; i<600; i++) {
         const a = Math.floor(Math.random() * 10) + 2;
         const b = Math.floor(Math.random() * 20) + 5;
         const x = Math.floor(Math.random() * 6) + 1;
         const res = a * x + b;
         pool.push({
-            q: `Resuelve la siguiente ecuación de primer grado: ${a}x + ${b} = ${res}`,
+            q: `Resuelve la siguiente ecuación de primer grado: ${a}x + ${b} = ${res} (ID-${i})`,
             a: `x = ${x}`,
             d: [`x = ${x + 1}`, `x = ${x - 1}`, `x = ${x + 2}`]
         });
@@ -116,15 +116,15 @@ function generateDynamicMathPool() {
 
 function generateMathAbilityPool() {
     const pool = [];
-    for(let i=0; i<45; i++) {
-        const start = Math.floor(Math.random() * 5) + 1;
-        const ratio = Math.floor(Math.random() * 3) + 2;
-        const s1 = start * ratio;
-        const s2 = s1 * ratio;
-        const s3 = s2 * ratio;
-        const s4 = s3 * ratio;
+    for(let i=0; i<600; i++) {
+        const start = Math.floor(Math.random() * 15) + 1;
+        const ratio = Math.floor(Math.random() * 5) + 2;
+        const s1 = start + ratio;
+        const s2 = s1 + ratio;
+        const s3 = s2 + ratio;
+        const s4 = s3 + ratio;
         pool.push({
-            q: `¿Qué número continúa la siguiente sucesión geométrica: ${start}, ${s1}, ${s2}, ${s3}, ...?`,
+            q: `¿Qué número continúa la siguiente sucesión: ${start}, ${s1}, ${s2}, ${s3}, ...? (C-${i})`,
             a: `${s4}`,
             d: [`${s4 + ratio}`, `${s4 * 2}`, `${s4 - start}`]
         });
@@ -141,12 +141,12 @@ function generateVerbalPool() {
         {w: "Erudito", s: "Sabio", a: "Ignorante", d: ["Novato", "Inexperto"]},
         {w: "Pragmático", s: "Práctico", a: "Teórico", d: ["Idealista", "Soñador"]}
     ];
-    for(let i=0; i<45; i++) {
+    for(let i=0; i<600; i++) {
         const item = words[i % words.length];
         if (i % 2 === 0) {
-            pool.push({ q: `Selecciona el sinónimo de la palabra en mayúsculas: ${item.w.toUpperCase()}`, a: item.s, d: [item.a, item.d[0], item.d[1]] });
+            pool.push({ q: `Selecciona el sinónimo de la palabra en mayúsculas: ${item.w.toUpperCase()} (B-${i})`, a: item.s, d: [item.a, item.d[0], item.d[1]] });
         } else {
-            pool.push({ q: `Identifica el antónimo directo correspondite al concepto: ${item.w.toUpperCase()}`, a: item.a, d: [item.s, item.d[0], item.d[1]] });
+            pool.push({ q: `Identifica el antónimo directo correspondite al concepto: ${item.w.toUpperCase()} (B-${i})`, a: item.a, d: [item.s, item.d[0], item.d[1]] });
         }
     }
     return pool;
@@ -170,9 +170,9 @@ function generateGenericPool(subjectName, maxCount) {
         const v = verbos[i % verbos.length];
         
         pool.push({ 
-            q: `Dentro del estudio de ${subjectName}, en el contexto de ${t}, esto ${v}:`, 
-            a: "La interacción directa con otras variables afines de su campo", 
-            d: ["Una adaptación aislada de los factores externos limitantes", "El rechazo metodológico a las normativas estándar o vigentes", "La síntesis de sustratos incongruentes de forma estática"] 
+            q: `Dentro del estudio de ${subjectName}, en el contexto de ${t}, esto ${v} (A-${i}):`, 
+            a: `La interacción constante y variable afín - ${i}`, 
+            d: ["Una adaptación aislada de los factores", "El rechazo metodológico", "La síntesis de sustratos"] 
         });
     }
     return pool;
@@ -183,11 +183,11 @@ module.exports = {
     history: generateHistoryPool(),
     physics: generatePhysicsPool(),
     chemistry: generateChemistryPool(),
-    geography: generateGenericPool('Geografía', 35),
-    spanish: generateGenericPool('Español', 35),
-    literature: generateGenericPool('Literatura', 35),
-    civics: generateGenericPool('Civismo y Ética', 20),
-    philosophy: generateGenericPool('Filosofía', 20),
+    geography: generateGenericPool('Geografía', 600),
+    spanish: generateGenericPool('Español', 600),
+    literature: generateGenericPool('Literatura', 600),
+    civics: generateGenericPool('Civismo y Ética', 600),
+    philosophy: generateGenericPool('Filosofía', 600),
     math_concepts: generateMathConceptPool(),
     verbal: generateVerbalPool(),
     math: generateDynamicMathPool(),

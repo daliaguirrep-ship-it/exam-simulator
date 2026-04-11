@@ -41,25 +41,25 @@ const psychoBanks = require('./banco_psicometrico');
 const versions = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 const finalData = {};
 
+// Clone and dynamically shuffle banks ONCE for ALL versions to ensure non-redundancy ACROSS versions
+const globalState = {
+    biology: shuffle([...psychoBanks.biology]),
+    history: shuffle([...psychoBanks.history]),
+    physics: shuffle([...psychoBanks.physics]),
+    chemistry: shuffle([...psychoBanks.chemistry]),
+    geography: shuffle([...psychoBanks.geography]),
+    spanish: shuffle([...psychoBanks.spanish]),
+    civics: shuffle([...psychoBanks.civics]),
+    verbal: shuffle([...psychoBanks.verbal]),
+    math: shuffle([...psychoBanks.math]),
+    math_ability: shuffle([...psychoBanks.math_ability]),
+    generic: shuffle([...psychoBanks.geography]) // fallback
+};
+
 versions.forEach(ver => {
     console.log(`Generating Version ${ver}...`);
     const examQuestions = [];
     let idCounter = 1;
-
-    // Clone and dynamically shuffle banks for THIS specific version to ensure psychometric independence
-    const localState = {
-        biology: shuffle([...psychoBanks.biology]),
-        history: shuffle([...psychoBanks.history]),
-        physics: shuffle([...psychoBanks.physics]),
-        chemistry: shuffle([...psychoBanks.chemistry]),
-        geography: shuffle([...psychoBanks.geography]),
-        spanish: shuffle([...psychoBanks.spanish]),
-        civics: shuffle([...psychoBanks.civics]),
-        verbal: shuffle([...psychoBanks.verbal]),
-        math: shuffle([...psychoBanks.math]),
-        math_ability: shuffle([...psychoBanks.math_ability]),
-        generic: shuffle([...psychoBanks.geography]) // fallback
-    };
 
     // If version is not 'A', totally shuffle the order of specific MATERIAS to deter cheating
     let localSubjects = [...subjects];
@@ -83,9 +83,9 @@ versions.forEach(ver => {
 
         for (let i = 0; i < subj.count; i++) {
             // Guarantee NO duplicates within the same mock exam run by shrinking the array using .pop()
-            let rawQData = localState[poolKey].pop();
+            let rawQData = globalState[poolKey].pop();
             if (!rawQData) {
-                 rawQData = localState.generic.pop() || { q: "Fallback Error", a: "OK", d: ["NO"] };
+                 rawQData = globalState.generic.pop() || { q: "Fallback Error", a: "OK", d: ["NO"] };
             }
 
             const qData = {

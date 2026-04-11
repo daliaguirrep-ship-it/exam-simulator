@@ -75,26 +75,28 @@ configurations.forEach(config => {
     const finalData = {};
     const outputFile = path.join(__dirname, '..', 'data', config.filename);
 
+    const versions = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+
+    // Clone and dynamically shuffle banks ONCE for ALL versions to ensure psychometric independence ACROSS versions
+    const globalState = {
+        biology: shuffle([...psychoBanks.biology]),
+        history: shuffle([...psychoBanks.history]),
+        physics: shuffle([...psychoBanks.physics]),
+        chemistry: shuffle([...psychoBanks.chemistry]),
+        geography: shuffle([...psychoBanks.geography]),
+        spanish: shuffle([...psychoBanks.spanish]),
+        civics: shuffle([...psychoBanks.civics]),
+        verbal: shuffle([...psychoBanks.verbal]),
+        literature: shuffle([...psychoBanks.literature]),
+        philosophy: shuffle([...psychoBanks.philosophy]),
+        math: shuffle([...psychoBanks.math]),
+        math_ability: shuffle([...psychoBanks.math_ability]),
+        generic: shuffle([...psychoBanks.geography]) // fallback
+    };
+
     versions.forEach(ver => {
         const examQuestions = [];
         let idCounter = 1;
-
-        // Clone and dynamically shuffle banks for THIS specific version to ensure psychometric independence
-        const localState = {
-            biology: shuffle([...psychoBanks.biology]),
-            history: shuffle([...psychoBanks.history]),
-            physics: shuffle([...psychoBanks.physics]),
-            chemistry: shuffle([...psychoBanks.chemistry]),
-            geography: shuffle([...psychoBanks.geography]),
-            spanish: shuffle([...psychoBanks.spanish]),
-            civics: shuffle([...psychoBanks.civics]),
-            verbal: shuffle([...psychoBanks.verbal]),
-            literature: shuffle([...psychoBanks.literature]),
-            philosophy: shuffle([...psychoBanks.philosophy]),
-            math: shuffle([...psychoBanks.math]),
-            math_ability: shuffle([...psychoBanks.math_ability]),
-            generic: shuffle([...psychoBanks.geography]) // fallback
-        };
 
         // If version is not 'A', totally shuffle the order of specific MATERIAS to deter cheating
         let localSubjects = config.subjects ? [...config.subjects] : [...subjects];
@@ -119,10 +121,10 @@ configurations.forEach(config => {
             else if (subj.name.includes("CÍVICA")) poolKey = 'civics';
 
             for (let i = 0; i < subj.count; i++) {
-                // Guarantee NO duplicates within the same mock exam run by shrinking the array using .pop()
-                let rawQData = localState[poolKey].pop();
+                // Guarantee NO duplicates across the entire mock exam run by shrinking the global array using .pop()
+                let rawQData = globalState[poolKey].pop();
                 if (!rawQData) {
-                     rawQData = localState.generic.pop() || { q: "Fallback Error", a: "OK", d: ["NO"] };
+                     rawQData = globalState.generic.pop() || { q: "Fallback Error", a: "OK", d: ["NO"] };
                 }
 
                 const qData = {
